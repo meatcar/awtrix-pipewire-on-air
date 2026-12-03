@@ -1,4 +1,4 @@
-import { describe, test, expect, mock } from "bun:test";
+import { describe, test, expect, mock, spyOn } from "bun:test";
 
 import { PipeWireMonitor } from "../src/pipewire-monitor";
 
@@ -588,6 +588,37 @@ describe("PipeWireMonitor", () => {
       expect(onMicChanged).not.toHaveBeenCalled();
       // @ts-expect-error - accessing private field for testing
       expect(monitor.activeMicStreams.has(404)).toBe(false);
+    });
+
+    test("should log ignored apps from events and batches when enabled", () => {
+      const log = spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const onMicChanged = mock(() => {});
+        const monitor = new PipeWireMonitor(onMicChanged, ["cava"], true);
+        const cava = {
+          id: 505,
+          type: "PipeWire:Interface:Node",
+          info: {
+            props: {
+              "media.class": "Stream/Input/Audio",
+              "node.name": "cava",
+            },
+          },
+        };
+
+        // @ts-expect-error - accessing private method for testing
+        monitor.handleMessage({ type: "added", object: cava });
+        // @ts-expect-error - accessing private method for testing
+        monitor.handleMessage([cava]);
+
+        expect(onMicChanged).not.toHaveBeenCalled();
+        expect(log.mock.calls).toEqual([
+          ["\x1b[33m[PW] Ignoring mic usage by cava\x1b[0m"],
+          ["\x1b[33m[PW] Ignoring mic usage by cava\x1b[0m"],
+        ]);
+      } finally {
+        log.mockRestore();
+      }
     });
   });
 
