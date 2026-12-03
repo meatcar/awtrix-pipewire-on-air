@@ -11,7 +11,7 @@
   inputs = {
     # see docs at https://flake.parts/
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     bun2nix.url = "github:nix-community/bun2nix";
     flake-root.url = "github:srid/flake-root";
     treefmt-nix = {
