@@ -27,7 +27,14 @@
     {
       // NOTE: leave lock file maintenance out, so it keeps one PR per manager.
       "matchManagers": ["nix"],
-      "matchUpdateTypes": ["major", "minor", "patch", "digest", "pin", "pinDigest"],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest",
+      ],
       "groupName": "Nix inputs",
     },
     {
