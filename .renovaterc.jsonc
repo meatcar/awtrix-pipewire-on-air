@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>meatcar/renovate-config"],
+  "enabledManagers": ["bun", "npm", "nix", "github-actions", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.agents/sandbox/run\\.sh$/"],
+      "matchStrings": ["version=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "go-task/task",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+    },
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["bun", "npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": ["!@types/bun", "!bun"],
+      "groupName": "Bun dependencies",
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "GitHub Actions",
+    },
+    {
+      // NOTE: leave lock file maintenance out, so it keeps one PR per manager.
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["major", "minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "Nix inputs",
+    },
+    {
+      "matchPackageNames": ["bun", "@types/bun"],
+      "groupName": "Bun runtime and types",
+      "prBodyNotes": [
+        "Update Bun engines and @types/bun together with the runtime supplied by the locked nixpkgs input. Review the Nix update before merging.",
+      ],
+    },
+    {
+      "matchPackageNames": ["go-task/task"],
+      "prBodyNotes": [
+        "Refresh the shared sandbox scripts from meatcar/nix-templates, including both Linux archive checksums. A version-only edit is not safe to merge.",
+      ],
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+    },
+  ],
+}
